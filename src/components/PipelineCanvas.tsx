@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { getUiCopy } from "@/data/ui";
+import { useLanguage } from "@/lib/i18n";
 
 /** One record in 154 is rejected: 0,65 %, the real rate of the Lakehouse pipeline. */
 const REJECT_EVERY = 154;
@@ -54,9 +56,22 @@ function spreadAt(x: number) {
 }
 
 export default function PipelineCanvas() {
+  const { locale } = useLanguage();
+  const ui = getUiCopy(locale);
+  const localeRef = useRef(locale);
+  const countsRef = useRef({ total: 0, rejectedTotal: 0 });
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const totalRef = useRef<HTMLSpanElement>(null);
   const rejectedRef = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    localeRef.current = locale;
+    const intlLocale = locale === "fr" ? "fr-FR" : "en-US";
+    if (totalRef.current) totalRef.current.textContent = countsRef.current.total.toLocaleString(intlLocale);
+    if (rejectedRef.current) {
+      rejectedRef.current.textContent = countsRef.current.rejectedTotal.toLocaleString(intlLocale);
+    }
+  }, [locale]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -256,8 +271,10 @@ export default function PipelineCanvas() {
         ctx.stroke();
       });
 
-      if (totalRef.current) totalRef.current.textContent = total.toLocaleString("fr-FR");
-      if (rejectedRef.current) rejectedRef.current.textContent = rejectedTotal.toLocaleString("fr-FR");
+      countsRef.current = { total, rejectedTotal };
+      const intlLocale = localeRef.current === "fr" ? "fr-FR" : "en-US";
+      if (totalRef.current) totalRef.current.textContent = total.toLocaleString(intlLocale);
+      if (rejectedRef.current) rejectedRef.current.textContent = rejectedTotal.toLocaleString(intlLocale);
     }
 
     const loop = (time: number) => {
@@ -314,34 +331,35 @@ export default function PipelineCanvas() {
       <div className="border-y border-line">
         <div className="page max-sm:px-0">
           <div className="relative h-52 sm:h-64">
-        <canvas
-          ref={canvasRef}
-          role="img"
-          aria-label="Animation : des enregistrements traversent les couches Bronze, Silver et Gold, quelques-uns sont déviés en quarantaine, puis les données alimentent un graphe d'agents."
-          className="absolute inset-0 h-full w-full"
-        />
-        {STAGE_LABELS.map((label) => (
-          <span
-            key={label.name}
-            className={`pointer-events-none absolute top-2 pl-1.5 font-mono text-[10px] uppercase tracking-[0.08em] text-muted sm:text-[11px] ${label.name === "Ingestion" ? "hidden sm:block" : ""}`}
-            style={{ left: `${label.left * 100}%` }}
-          >
-            {label.name}
-          </span>
-        ))}
-        <span
-          className="pointer-events-none absolute bottom-2 hidden pl-1.5 font-mono text-[11px] uppercase tracking-[0.08em] text-accent sm:block"
-          style={{ left: `${GATES[1] * 100}%`, transform: "translateY(-1.1rem)" }}
-        >
-          Quarantaine
-        </span>
+            <canvas
+              ref={canvasRef}
+              role="img"
+              aria-label={ui.pipeline.canvasLabel}
+              className="absolute inset-0 h-full w-full"
+            />
+            {STAGE_LABELS.map((label) => (
+              <span
+                key={label.name}
+                className={`pointer-events-none absolute top-2 pl-1.5 font-mono text-[10px] uppercase tracking-[0.08em] text-muted sm:text-[11px] ${label.name === "Ingestion" ? "hidden sm:block" : ""}`}
+                style={{ left: `${label.left * 100}%` }}
+              >
+                {label.name}
+              </span>
+            ))}
+            <span
+              className="pointer-events-none absolute bottom-2 hidden pl-1.5 font-mono text-[11px] uppercase tracking-[0.08em] text-accent sm:block"
+              style={{ left: `${GATES[1] * 100}%`, transform: "translateY(-1.1rem)" }}
+            >
+              {ui.pipeline.quarantine}
+            </span>
           </div>
         </div>
       </div>
       <figcaption className="page mt-3 flex flex-col gap-1 font-mono text-[11px] text-muted sm:flex-row sm:justify-between sm:gap-6">
-        <span>Simulation visuelle, au taux de rejet réel du pipeline : 1 enregistrement sur 154, soit 0,65 %.</span>
+        <span>{ui.pipeline.caption}</span>
         <span className="shrink-0 tabular-nums">
-          <span ref={totalRef}>0</span> traités · <span ref={rejectedRef}>0</span> en quarantaine
+          <span ref={totalRef}>0</span> {ui.pipeline.processed} · <span ref={rejectedRef}>0</span>{" "}
+          {ui.pipeline.quarantined}
         </span>
       </figcaption>
     </figure>

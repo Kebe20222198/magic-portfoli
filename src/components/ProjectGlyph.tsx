@@ -1,4 +1,8 @@
+"use client";
+
 import type { CSSProperties, ReactNode } from "react";
+import { getUiCopy } from "@/data/ui";
+import { useLanguage } from "@/lib/i18n";
 
 const delay = (ms: number, duration?: number) =>
   ({ "--d": `${ms}ms`, ...(duration ? { "--t": `${duration}s` } : {}) }) as CSSProperties;
@@ -92,7 +96,7 @@ function Retrieval() {
   );
 }
 
-function WalkForward() {
+function WalkForward({ timeLabel }: { timeLabel: string }) {
   const rows = [0, 1, 2, 3, 4];
   const cell = 20;
   return (
@@ -114,20 +118,23 @@ function WalkForward() {
       <text x={68} y={26} {...label} fill="rgb(var(--accent))">TEST</text>
       <path d="M20 212 H296" {...strokes} stroke="rgb(var(--muted))" />
       <Trace d="M20 212 H296" duration={5} />
-      <text x={300} y={228} textAnchor="end" {...label}>TEMPS</text>
+      <text x={300} y={228} textAnchor="end" {...label}>{timeLabel}</text>
     </>
   );
 }
 
-const glyphs: Record<string, ReactNode> = {
-  "nyc-taxi-lakehouse": <Lakehouse />,
-  "cognitive-execution-graph": <CognitiveGraph />,
-  "agentic-rag-mcp": <Retrieval />,
-  "ml-financial-backtesting": <WalkForward />,
-};
-
 /** Small animated schematic of what a project does. Illustrative, it carries no data. */
 export default function ProjectGlyph({ slug, className }: { slug: string; className?: string }) {
+  const { locale } = useLanguage();
+  const ui = getUiCopy(locale);
+
+  const glyphs: Record<string, ReactNode> = {
+    "nyc-taxi-lakehouse": <Lakehouse />,
+    "cognitive-execution-graph": <CognitiveGraph />,
+    "agentic-rag-mcp": <Retrieval />,
+    "ml-financial-backtesting": <WalkForward timeLabel={ui.diagrams.walkForwardTimeAxis} />,
+  };
+
   return (
     <svg viewBox="0 0 320 240" aria-hidden="true" className={className}>
       {glyphs[slug]}

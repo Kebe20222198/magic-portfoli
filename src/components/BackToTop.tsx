@@ -2,9 +2,13 @@
 
 import { useEffect, useState } from "react";
 import { ArrowUp } from "lucide-react";
+import { getUiCopy } from "@/data/ui";
+import { useLanguage } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 export default function BackToTop() {
+  const { locale } = useLanguage();
+  const ui = getUiCopy(locale);
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -17,7 +21,7 @@ export default function BackToTop() {
     <button
       type="button"
       onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-      aria-label="Revenir en haut de la page"
+      aria-label={ui.backToTopLabel}
       tabIndex={visible ? 0 : -1}
       aria-hidden={!visible}
       className={cn(

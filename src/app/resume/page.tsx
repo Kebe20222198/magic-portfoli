@@ -1,16 +1,12 @@
-import type { ReactNode } from "react";
+"use client";
+
+import { useEffect, type ReactNode } from "react";
 import Link from "next/link";
 import { Download } from "lucide-react";
-import {
-  additionalSkills,
-  educationHistory,
-  experiences,
-  involvement,
-  otherWork,
-  personalInfo,
-  skills,
-} from "@/data/portfolio";
-import { projects } from "@/data/projects";
+import { getPortfolioData } from "@/data/portfolio";
+import { getProjects } from "@/data/projects";
+import { getUiCopy } from "@/data/ui";
+import { useLanguage } from "@/lib/i18n";
 
 function ResumeSection({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -34,6 +30,23 @@ function Entry({ title, meta, children }: { title: string; meta?: string; childr
 }
 
 export default function ResumePage() {
+  const { locale } = useLanguage();
+  const {
+    additionalSkills,
+    educationHistory,
+    experiences,
+    involvement,
+    otherWork,
+    personalInfo,
+    skills,
+  } = getPortfolioData(locale);
+  const projects = getProjects(locale);
+  const ui = getUiCopy(locale).resumePage;
+
+  useEffect(() => {
+    document.title = ui.documentTitle;
+  }, [ui.documentTitle]);
+
   return (
     <div className="mx-auto max-w-3xl px-5 py-12 sm:px-8 md:py-16 print:max-w-none print:p-0">
       <header className="pb-8 max-sm:text-center print:pb-3">
@@ -50,11 +63,11 @@ export default function ResumePage() {
         </p>
         <a href={personalInfo.cvFile} download className="btn-primary no-print mt-6">
           <Download size={15} aria-hidden="true" />
-          Télécharger le PDF
+          {ui.downloadPdf}
         </a>
       </header>
 
-      <ResumeSection title="Expériences">
+      <ResumeSection title={ui.sections.experience}>
         <div className="space-y-5 print:space-y-2">
           {experiences.map((entry) => (
             <Entry key={entry.company} title={`${entry.company} — ${entry.role}`} meta={entry.period}>
@@ -69,21 +82,21 @@ export default function ResumePage() {
         </div>
       </ResumeSection>
 
-      <ResumeSection title="Projets principaux">
+      <ResumeSection title={ui.sections.projects}>
         <div className="space-y-5 print:space-y-2">
           {projects.map((project) => (
             <Entry key={project.slug} title={project.title} meta={project.period}>
               <p className="mt-1 text-sm leading-relaxed print:mt-0">{project.summary}</p>
               <p className="mt-1 font-mono text-xs text-muted print:mt-0">{project.stack.join(" · ")}</p>
               <Link href={`/projects/${project.slug}`} className="link no-print mt-1 inline-block text-sm">
-                Étude de cas
+                {ui.caseStudy}
               </Link>
             </Entry>
           ))}
         </div>
       </ResumeSection>
 
-      <ResumeSection title="Compétences">
+      <ResumeSection title={ui.sections.skills}>
         <dl className="space-y-2 text-sm print:space-y-0.5">
           {[...skills, ...additionalSkills].map((group) => (
             <div key={group.category} className="grid gap-x-6 sm:grid-cols-4 print:grid-cols-4">
@@ -94,7 +107,7 @@ export default function ResumePage() {
         </dl>
       </ResumeSection>
 
-      <ResumeSection title="Formation">
+      <ResumeSection title={ui.sections.education}>
         <div className="space-y-3 print:space-y-1">
           {educationHistory.map((entry) => (
             <Entry key={entry.institution} title={entry.institution} meta={entry.period}>
@@ -107,7 +120,7 @@ export default function ResumePage() {
         </div>
       </ResumeSection>
 
-      <ResumeSection title="Autres réalisations">
+      <ResumeSection title={ui.sections.otherWork}>
         <ul className="space-y-2 text-sm leading-relaxed print:space-y-0.5">
           {otherWork.map((work) => (
             <li key={work.title} className="print-avoid-break">
@@ -118,7 +131,7 @@ export default function ResumePage() {
         </ul>
       </ResumeSection>
 
-      <ResumeSection title="Engagement associatif">
+      <ResumeSection title={ui.sections.involvement}>
         <ul className="space-y-2 text-sm leading-relaxed print:space-y-0.5">
           {involvement.map((item) => (
             <li key={item.organization} className="print-avoid-break">

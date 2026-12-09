@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { IBM_Plex_Mono, IBM_Plex_Sans, Instrument_Serif } from "next/font/google";
 import "./globals.css";
-import { RevealController } from "@/components/Motion";
+import { RevealController, SkipLink } from "@/components/Motion";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import BackToTop from "@/components/BackToTop";
 import { ThemeProvider } from "@/components/ThemeProvider";
+import { LanguageProvider } from "@/lib/i18n";
 import { personalInfo } from "@/data/portfolio";
 import { siteUrl } from "@/lib/site-url";
 
@@ -25,6 +26,7 @@ export const metadata: Metadata = {
     "Data Engineer",
     "AI Engineer",
     "stage PFE",
+    "final-year internship",
     "INSEA",
     "Lakehouse",
     "PySpark",
@@ -45,6 +47,7 @@ export const metadata: Metadata = {
     url: "/",
     siteName: "Mohamed Kebe",
     locale: "fr_FR",
+    alternateLocale: ["en_US"],
   },
   twitter: { card: "summary_large_image", title, description },
 };
@@ -66,20 +69,20 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body className="min-h-screen font-sans antialiased">
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
-          <script
-            type="application/ld+json"
-            dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
-          />
-          <a href="#main-content" className="skip-link no-print">
-            Aller au contenu
-          </a>
-          <Navbar />
-          <RevealController />
-          <main id="main-content" tabIndex={-1} className="animate-fade-in outline-none">
-            {children}
-          </main>
-          <Footer />
-          <BackToTop />
+          <LanguageProvider>
+            <script
+              type="application/ld+json"
+              dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
+            />
+            <SkipLink />
+            <Navbar />
+            <RevealController />
+            <main id="main-content" tabIndex={-1} className="animate-fade-in outline-none">
+              {children}
+            </main>
+            <Footer />
+            <BackToTop />
+          </LanguageProvider>
         </ThemeProvider>
       </body>
     </html>

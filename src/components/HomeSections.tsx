@@ -1,27 +1,25 @@
+"use client";
+
 import type { CSSProperties } from "react";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
-import {
-  about,
-  educationHistory,
-  experiences,
-  fieldNotes,
-  journey,
-  manifesto,
-  otherWork,
-  personalInfo,
-  skills,
-} from "@/data/portfolio";
-import { projects } from "@/data/projects";
+import { getPortfolioData } from "@/data/portfolio";
+import { getProjects } from "@/data/projects";
+import { getUiCopy } from "@/data/ui";
+import { useLanguage } from "@/lib/i18n";
 import { CopyEmail, ScrollText } from "@/components/Motion";
 import Section from "@/components/Section";
 
 const stagger = (index: number) => ({ "--d": `${index * 90}ms` }) as CSSProperties;
 
 function Journey() {
+  const { locale } = useLanguage();
+  const { journey } = getPortfolioData(locale);
+  const ui = getUiCopy(locale);
+
   return (
     <div data-reveal className="mt-20 md:mt-28">
-      <p className="eyebrow mb-8">Le chemin jusqu&apos;ici</p>
+      <p className="eyebrow mb-8">{ui.sections.journeyEyebrow}</p>
       <div className="relative hidden lg:block" aria-hidden="true">
         <div className="draw-line h-px bg-ink" />
       </div>
@@ -47,8 +45,12 @@ function Journey() {
 }
 
 export function AboutSection() {
+  const { locale } = useLanguage();
+  const { manifesto, about } = getPortfolioData(locale);
+  const ui = getUiCopy(locale);
+
   return (
-    <Section id="about" index="01" title="À propos">
+    <Section id="about" index="01" title={ui.sections.aboutTitle}>
       <ScrollText
         text={manifesto}
         className="max-w-5xl font-display text-[2rem] leading-[1.15] sm:text-5xl lg:text-[3.6rem]"
@@ -64,8 +66,12 @@ export function AboutSection() {
 }
 
 export function ExperienceSection() {
+  const { locale } = useLanguage();
+  const { experiences } = getPortfolioData(locale);
+  const ui = getUiCopy(locale);
+
   return (
-    <Section id="experience" index="03" title="Expériences">
+    <Section id="experience" index="03" title={ui.sections.experienceTitle}>
       <ol>
         {experiences.map((entry) => (
           <li key={entry.company} data-reveal className="grid gap-6 border-t border-line py-10 lg:grid-cols-12 lg:gap-10">
@@ -87,7 +93,7 @@ export function ExperienceSection() {
               </ul>
               {entry.projectSlug && (
                 <Link href={`/projects/${entry.projectSlug}`} className="link mt-5 inline-block text-sm">
-                  Voir l&apos;étude de cas
+                  {ui.sections.viewCaseStudy}
                 </Link>
               )}
             </div>
@@ -99,10 +105,14 @@ export function ExperienceSection() {
 }
 
 export function FieldNotesSection() {
+  const { locale } = useLanguage();
+  const { fieldNotes } = getPortfolioData(locale);
+  const ui = getUiCopy(locale);
+
   return (
-    <Section id="notes" index="04" title="Ce qui a cassé" stage>
+    <Section id="notes" index="04" title={ui.sections.notesTitle} stage>
       <p data-reveal className="-mt-6 mb-12 max-w-prose text-lg leading-relaxed text-muted md:-mt-12 md:mb-16">
-        Un projet se juge aussi à ses échecs. Trois moments où mes systèmes ne se sont pas comportés comme prévu.
+        {ui.sections.notesIntro}
       </p>
       <ol className="grid gap-px bg-line lg:grid-cols-3">
         {fieldNotes.map((note, index) => (
@@ -113,9 +123,9 @@ export function FieldNotesSection() {
             <h3 className="mt-4 font-display text-3xl leading-tight">{note.title}</h3>
             <dl className="mt-6 space-y-4 text-sm leading-relaxed">
               {[
-                ["Symptôme", note.symptom],
-                ["Cause", note.cause],
-                ["Correctif", note.fix],
+                [ui.sections.noteTerms.symptom, note.symptom],
+                [ui.sections.noteTerms.cause, note.cause],
+                [ui.sections.noteTerms.fix, note.fix],
               ].map(([term, description]) => (
                 <div key={term}>
                   <dt className="font-mono text-xs uppercase tracking-[0.08em] text-accent">{term}</dt>
@@ -131,8 +141,13 @@ export function FieldNotesSection() {
 }
 
 export function SkillsSection() {
+  const { locale } = useLanguage();
+  const { skills } = getPortfolioData(locale);
+  const projects = getProjects(locale);
+  const ui = getUiCopy(locale);
+
   return (
-    <Section id="skills" index="05" title="Compétences">
+    <Section id="skills" index="05" title={ui.sections.skillsTitle}>
       <ol className="border-b border-line">
         {skills.map((group, index) => (
           <li key={group.category} data-reveal className="group flex items-start gap-5 border-t border-line py-8 max-sm:flex-col max-sm:items-center max-sm:gap-4 sm:gap-10 md:gap-14 md:py-12">
@@ -150,14 +165,14 @@ export function SkillsSection() {
               </p>
               {group.usedIn && (
                 <p className="mt-4 flex items-baseline gap-2 font-mono text-xs text-muted max-sm:justify-center">
-                  <span>Vu dans</span>
+                  <span>{ui.sections.usedIn}</span>
                   {group.usedIn.map((slug) => {
                     const projectIndex = projects.findIndex((project) => project.slug === slug);
                     return (
                       <Link
                         key={slug}
                         href={`/projects/${slug}`}
-                        aria-label={`Projet ${projects[projectIndex].title}`}
+                        aria-label={ui.sections.projectLabel(projects[projectIndex].title)}
                         className="text-ink underline underline-offset-4 transition-colors hover:text-accent"
                       >
                         {String(projectIndex + 1).padStart(2, "0")}
@@ -175,8 +190,12 @@ export function SkillsSection() {
 }
 
 export function EducationSection() {
+  const { locale } = useLanguage();
+  const { educationHistory } = getPortfolioData(locale);
+  const ui = getUiCopy(locale);
+
   return (
-    <Section id="education" index="06" title="Formation">
+    <Section id="education" index="06" title={ui.sections.educationTitle}>
       <ol>
         {educationHistory.map((entry) => (
           <li key={entry.institution} data-reveal className="grid gap-3 border-t border-line py-8 lg:grid-cols-12 lg:gap-10">
@@ -195,8 +214,12 @@ export function EducationSection() {
 }
 
 export function OtherWorkSection() {
+  const { locale } = useLanguage();
+  const { otherWork } = getPortfolioData(locale);
+  const ui = getUiCopy(locale);
+
   return (
-    <Section id="other-work" index="07" title="Autres réalisations">
+    <Section id="other-work" index="07" title={ui.sections.otherWorkTitle}>
       <ul>
         {otherWork.map((work) => (
           <li key={work.title} data-reveal className="grid gap-1 border-t border-line py-5 sm:grid-cols-3 sm:gap-6">
@@ -221,16 +244,20 @@ export function OtherWorkSection() {
 }
 
 export function ContactSection() {
+  const { locale } = useLanguage();
+  const { personalInfo } = getPortfolioData(locale);
+  const ui = getUiCopy(locale);
+
   return (
     <section id="contact" aria-labelledby="contact-title" className="stage blueprint max-sm:text-center">
       <div className="page py-24 md:py-40">
-        <p data-reveal className="eyebrow">Stage PFE · Data Engineering ou AI Engineering</p>
+        <p data-reveal className="eyebrow">{ui.sections.contactEyebrow}</p>
         <h2 id="contact-title" data-reveal className="heading-xl mt-6 max-w-5xl">
-          Vous cherchez un stagiaire PFE qui construit de bout en bout&nbsp;? Parlons-en.
+          {ui.sections.contactTitle}
         </h2>
         <div data-reveal className="mt-10 flex flex-wrap items-center gap-3 max-sm:justify-center">
           <a href={`mailto:${personalInfo.email}`} className="btn-primary">
-            Écrire un email
+            {ui.sections.sendEmail}
             <ArrowRight size={15} aria-hidden="true" />
           </a>
           <CopyEmail email={personalInfo.email} />
@@ -255,7 +282,7 @@ export function ContactSection() {
             </dd>
           </div>
           <div>
-            <dt className="eyebrow">Localisation</dt>
+            <dt className="eyebrow">{ui.sections.locationLabel}</dt>
             <dd className="mt-1.5 text-sm">{personalInfo.location}</dd>
           </div>
         </dl>

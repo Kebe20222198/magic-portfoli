@@ -2,10 +2,25 @@
 
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
+import { getUiCopy } from "@/data/ui";
+import { useLanguage } from "@/lib/i18n";
+
+/** Localized skip link for keyboard navigation. */
+export function SkipLink() {
+  const { locale } = useLanguage();
+  const ui = getUiCopy(locale);
+
+  return (
+    <a href="#main-content" className="skip-link no-print">
+      {ui.skipToContent}
+    </a>
+  );
+}
 
 /** Reveals every [data-reveal] element as it enters the viewport. */
 export function RevealController() {
   const pathname = usePathname();
+  const { locale } = useLanguage();
 
   useEffect(() => {
     if (typeof IntersectionObserver === "undefined") return;
@@ -22,7 +37,7 @@ export function RevealController() {
     );
     document.querySelectorAll("[data-reveal]:not(.is-visible)").forEach((element) => observer.observe(element));
     return () => observer.disconnect();
-  }, [pathname]);
+  }, [pathname, locale]);
 
   return null;
 }
@@ -61,7 +76,7 @@ export function ScrollProgress() {
   );
 }
 
-const NUMBER = /^([~−-]?)(\d+(?:,\d+)?)(.*)$/;
+const NUMBER = /^([~−-]?)(\d+(?:[.,]\d+)?)(.*)$/;
 
 /** Counts up to `value` on first view. Renders the final value without JS. */
 export function CountUp({ value, className }: { value: string; className?: string }) {
@@ -69,6 +84,7 @@ export function CountUp({ value, className }: { value: string; className?: strin
   const [display, setDisplay] = useState(value);
 
   useEffect(() => {
+    setDisplay(value);
     const match = value.match(NUMBER);
     const element = ref.current;
     if (
@@ -80,9 +96,10 @@ export function CountUp({ value, className }: { value: string; className?: strin
       return;
     }
     const [, prefix, number, suffix] = match;
-    const decimals = number.split(",")[1]?.length ?? 0;
+    const separator = number.includes(",") ? "," : ".";
+    const decimals = number.split(/[.,]/)[1]?.length ?? 0;
     const target = Number(number.replace(",", "."));
-    const format = (current: number) => `${prefix}${current.toFixed(decimals).replace(".", ",")}${suffix}`;
+    const format = (current: number) => `${prefix}${current.toFixed(decimals).replace(".", separator)}${suffix}`;
 
     let frame = 0;
     setDisplay(format(0));
@@ -146,7 +163,7 @@ export function ScrollText({ text, className }: { text: string; className?: stri
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
     };
-  }, []);
+  }, [text]);
 
   return (
     <p ref={ref} className={className}>
@@ -204,6 +221,8 @@ export function TableOfContents({ items }: { items: { id: string; title: string 
 
 /** Email address that copies itself on click, with a mail link beside it. */
 export function CopyEmail({ email }: { email: string }) {
+  const { locale } = useLanguage();
+  const ui = getUiCopy(locale);
   const [copied, setCopied] = useState(false);
 
   const copy = async () => {
@@ -218,7 +237,7 @@ export function CopyEmail({ email }: { email: string }) {
 
   return (
     <button type="button" onClick={copy} className="btn-secondary" aria-live="polite">
-      {copied ? "Adresse copiée" : "Copier l'adresse"}
+      {copied ? ui.sections.emailCopied : ui.sections.copyEmail}
     </button>
   );
 }

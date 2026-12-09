@@ -6,17 +6,50 @@ import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
 import { Menu, Moon, Sun, X } from "lucide-react";
 import { ScrollProgress } from "@/components/Motion";
+import { getUiCopy } from "@/data/ui";
+import { useLanguage, type Locale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
-const navLinks = [
-  { name: "À propos", id: "about" },
-  { name: "Projets", id: "projects" },
-  { name: "Expériences", id: "experience" },
-  { name: "Compétences", id: "skills" },
-  { name: "Contact", id: "contact" },
-];
+const NAV_IDS = ["about", "projects", "experience", "skills", "contact"] as const;
 
-function ThemeToggle() {
+function LanguageToggle({ label }: { label: string }) {
+  const { locale, setLocale } = useLanguage();
+  const options: { code: Locale; label: string }[] = [
+    { code: "fr", label: "FR" },
+    { code: "en", label: "EN" },
+  ];
+
+  return (
+    <div
+      role="group"
+      aria-label={label}
+      className="flex items-center font-mono text-xs uppercase tracking-[0.08em]"
+    >
+      {options.map((option, index) => (
+        <span key={option.code} className="flex items-center">
+          {index > 0 && (
+            <span aria-hidden="true" className="text-line">
+              /
+            </span>
+          )}
+          <button
+            type="button"
+            onClick={() => setLocale(option.code)}
+            aria-pressed={locale === option.code}
+            className={cn(
+              "flex h-11 items-center px-2 transition-colors",
+              locale === option.code ? "font-medium text-ink" : "text-muted hover:text-ink",
+            )}
+          >
+            {option.label}
+          </button>
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function ThemeToggle({ lightLabel, darkLabel }: { lightLabel: string; darkLabel: string }) {
   const { resolvedTheme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
 
@@ -30,7 +63,7 @@ function ThemeToggle() {
       type="button"
       onClick={() => setTheme(isDark ? "light" : "dark")}
       className="flex h-11 w-11 items-center justify-center text-muted transition-colors hover:text-ink"
-      aria-label={isDark ? "Activer le thème clair" : "Activer le thème sombre"}
+      aria-label={isDark ? lightLabel : darkLabel}
     >
       {isDark ? <Sun size={16} aria-hidden="true" /> : <Moon size={16} aria-hidden="true" />}
     </button>
@@ -39,8 +72,18 @@ function ThemeToggle() {
 
 export default function Navbar() {
   const pathname = usePathname();
+  const { locale } = useLanguage();
+  const ui = getUiCopy(locale);
   const [activeSection, setActiveSection] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
+
+  const navLinks = [
+    { name: ui.nav.about, id: "about" },
+    { name: ui.nav.projects, id: "projects" },
+    { name: ui.nav.experience, id: "experience" },
+    { name: ui.nav.skills, id: "skills" },
+    { name: ui.nav.contact, id: "contact" },
+  ];
 
   useEffect(() => setMenuOpen(false), [pathname]);
 
@@ -66,7 +109,7 @@ export default function Navbar() {
       },
       { rootMargin: "-30% 0px -65% 0px" },
     );
-    for (const { id } of navLinks) {
+    for (const id of NAV_IDS) {
       const section = document.getElementById(id);
       if (section) observer.observe(section);
     }
@@ -83,7 +126,7 @@ export default function Navbar() {
           Mohamed Kebe
         </Link>
 
-        <nav aria-label="Navigation principale" className="hidden items-center gap-7 text-sm md:flex">
+        <nav aria-label={ui.nav.mainNavLabel} className="hidden items-center gap-7 text-sm md:flex">
           {navLinks.map((link) => (
             <Link
               key={link.id}
@@ -99,17 +142,18 @@ export default function Navbar() {
             className={linkClass(pathname === "/resume")}
             aria-current={pathname === "/resume" ? "page" : undefined}
           >
-            CV
+            {ui.nav.resume}
           </Link>
         </nav>
 
         <div className="-mr-3 flex items-center">
-          <ThemeToggle />
+          <LanguageToggle label={ui.nav.languageSwitcherLabel} />
+          <ThemeToggle lightLabel={ui.nav.lightThemeLabel} darkLabel={ui.nav.darkThemeLabel} />
           <button
             type="button"
             onClick={() => setMenuOpen((open) => !open)}
             className="flex h-11 w-11 items-center justify-center md:hidden"
-            aria-label={menuOpen ? "Fermer le menu" : "Ouvrir le menu"}
+            aria-label={menuOpen ? ui.nav.closeMenuLabel : ui.nav.openMenuLabel}
             aria-expanded={menuOpen}
             aria-controls="mobile-menu"
           >
@@ -119,17 +163,18 @@ export default function Navbar() {
       </div>
 
       {menuOpen && (
-        <nav id="mobile-menu" aria-label="Navigation mobile" className="border-t border-line md:hidden">
+        <nav id="mobile-menu" aria-label={ui.nav.mobileNavLabel} className="border-t border-line md:hidden">
           <ul className="page py-2">
-            {[...navLinks.map((link) => ({ name: link.name, href: `/#${link.id}` })), { name: "CV", href: "/resume" }].map(
-              (link) => (
-                <li key={link.href}>
-                  <Link href={link.href} onClick={() => setMenuOpen(false)} className="block py-3 text-base">
-                    {link.name}
-                  </Link>
-                </li>
-              ),
-            )}
+            {[
+              ...navLinks.map((link) => ({ name: link.name, href: `/#${link.id}` })),
+              { name: ui.nav.resume, href: "/resume" },
+            ].map((link) => (
+              <li key={link.href}>
+                <Link href={link.href} onClick={() => setMenuOpen(false)} className="block py-3 text-base">
+                  {link.name}
+                </Link>
+              </li>
+            ))}
           </ul>
         </nav>
       )}

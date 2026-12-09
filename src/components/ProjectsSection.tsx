@@ -1,14 +1,22 @@
+"use client";
+
 import type { CSSProperties } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { projects } from "@/data/projects";
+import { getProjects } from "@/data/projects";
+import { getUiCopy } from "@/data/ui";
+import { useLanguage } from "@/lib/i18n";
 import ProjectGlyph from "@/components/ProjectGlyph";
 import Section from "@/components/Section";
 import { cn } from "@/lib/utils";
 
 export default function ProjectsSection() {
+  const { locale } = useLanguage();
+  const projects = getProjects(locale);
+  const ui = getUiCopy(locale);
+
   return (
-    <Section id="projects" index="02" title="Projets principaux" stage>
+    <Section id="projects" index="02" title={ui.sections.projectsTitle} stage>
       <ol>
         {projects.map((project, index) => (
           <li
@@ -40,7 +48,7 @@ export default function ProjectsSection() {
               </ul>
               <p className="mt-7 font-mono text-xs leading-relaxed text-muted">{project.stack.join(" · ")}</p>
               <span className="mt-6 inline-flex items-center gap-2 text-sm font-medium" aria-hidden="true">
-                Lire l&apos;étude de cas
+                {ui.sections.readCaseStudy}
                 <ArrowRight size={15} className="transition-transform duration-300 group-hover:translate-x-1.5" />
               </span>
             </div>

@@ -1,14 +1,21 @@
+"use client";
+
 import type { CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Download } from "lucide-react";
-import { personalInfo } from "@/data/portfolio";
+import { getPortfolioData } from "@/data/portfolio";
+import { getUiCopy } from "@/data/ui";
+import { useLanguage } from "@/lib/i18n";
 import PipelineCanvas from "@/components/PipelineCanvas";
 import SocialLinks from "@/components/SocialLinks";
 
 const fade = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
 
 export default function HeroSection() {
+  const { locale } = useLanguage();
+  const { personalInfo } = getPortfolioData(locale);
+  const ui = getUiCopy(locale);
   const letters = Array.from(personalInfo.name);
 
   return (
@@ -31,7 +38,7 @@ export default function HeroSection() {
         >
           {letters.map((letter, index) => (
             <span key={index} aria-hidden="true" className="rise" style={{ "--i": index } as CSSProperties}>
-              {letter === " " ? " " : letter}
+              {letter === " " ? "\u00A0" : letter}
             </span>
           ))}
         </h1>
@@ -52,10 +59,12 @@ export default function HeroSection() {
         </p>
         <div className="fade-up lg:col-span-4" style={fade(1000)}>
           <div className="flex flex-wrap gap-3 max-sm:justify-center">
-            <Link href={personalInfo.cvPage} className="btn-primary">Consulter le CV</Link>
+            <Link href={personalInfo.cvPage} className="btn-primary">
+              {ui.hero.viewResume}
+            </Link>
             <a href={personalInfo.cvFile} download className="btn-secondary">
               <Download size={15} aria-hidden="true" />
-              Télécharger le PDF
+              {ui.hero.downloadPdf}
             </a>
           </div>
           <SocialLinks className="mt-5 max-sm:justify-center" />
@@ -63,7 +72,7 @@ export default function HeroSection() {
         <div className="fade-up -order-1 lg:order-none lg:col-span-2 lg:flex lg:justify-end" style={fade(1100)}>
           <Image
             src={personalInfo.portrait}
-            alt={`Portrait de ${personalInfo.name}`}
+            alt={ui.hero.portraitAlt(personalInfo.name)}
             width={430}
             height={430}
             priority

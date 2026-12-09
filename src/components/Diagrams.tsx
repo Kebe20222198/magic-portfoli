@@ -1,5 +1,9 @@
+"use client";
+
 import { ArrowDown, ArrowRight } from "lucide-react";
 import type { FlowDiagramData, FlowNode, GraphDiagramData, GraphNode, Tone } from "@/data/projects";
+import { getUiCopy } from "@/data/ui";
+import { useLanguage } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 const toneClass: Record<Tone, string> = {
@@ -94,6 +98,8 @@ const centre = (node: GraphNode) => ({ x: node.x + node.w / 2, y: node.y + node.
 
 /** Fixed-layout SVG for true graphs. Scrolls horizontally on narrow screens. */
 export function GraphDiagram({ diagram }: { diagram: GraphDiagramData }) {
+  const { locale } = useLanguage();
+  const ui = getUiCopy(locale);
   const nodes = new Map(diagram.nodes.map((node) => [node.id, node]));
   const markerId = `arrow-${diagram.title.replace(/[^a-z]/gi, "")}`;
 
@@ -103,7 +109,7 @@ export function GraphDiagram({ diagram }: { diagram: GraphDiagramData }) {
         className="overflow-x-auto rounded-[3px] border border-line p-4 sm:p-5"
         tabIndex={0}
         role="group"
-        aria-label={`${diagram.title}, zone défilante`}
+        aria-label={`${diagram.title}, ${ui.diagrams.scrollableSuffix}`}
       >
         <svg
           viewBox={`0 0 ${diagram.width} ${diagram.height}`}
@@ -175,7 +181,7 @@ export function GraphDiagram({ diagram }: { diagram: GraphDiagramData }) {
           ))}
         </svg>
       </div>
-      <p className="no-print mt-2 font-mono text-xs text-muted sm:hidden">Faire défiler le schéma horizontalement</p>
+      <p className="no-print mt-2 font-mono text-xs text-muted sm:hidden">{ui.diagrams.scrollHint}</p>
       <figcaption className="mt-3 max-w-prose text-sm text-muted">
         <span className="font-medium text-ink">{diagram.title}.</span> {diagram.description}
       </figcaption>
